@@ -15,7 +15,7 @@ public class Category
 
     public string? Description { get; set; }
 
-    // *** 修正：移除 Picture 屬性，避免序列化錯誤 ***
+    // *** 暫時不用Picture 屬性
     // public byte[]? Picture { get; set; } 
 
     public ICollection<Product> Products { get; set; } = new List<Product>();

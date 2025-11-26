@@ -18,13 +18,11 @@ public class ProductsController : ControllerBase
 
     // GET: api/products
     [HttpGet]
-    // 修正: 使用匿名型別投影，避免引入 ProductDto 類別，同時排除大數據欄位
     public async Task<IActionResult> GetProducts()
     {
-        // 使用 .Select() 進行投影 (Projection) 到匿名型別。
-        // 這樣可以避免拉取 Category.Picture 等不需要的大型數據，並避免定義額外的 DTO 類別。
         var products = await _context.Products
-            // 此處不再需要 .Include()
+            .Include(p => p.Category)
+            .Include(p => p.Supplier)
             .Select(p => new
             {
                 p.ProductID,
@@ -36,20 +34,23 @@ public class ProductsController : ControllerBase
                 p.UnitsInStock,
                 p.UnitsOnOrder,
                 p.ReorderLevel,
-                // Northwind 的 Discontinued 是 "0" 或 "1"，轉換為 bool
                 IsDiscontinued = p.Discontinued == "1",
-
-                // 獲取關聯名稱並扁平化
-                CategoryName = p.Category!.CategoryName,
-                SupplierCompanyName = p.Supplier!.CompanyName
+                Category = p.Category == null ? null : new
+                {
+                    p.Category.CategoryID,
+                    p.Category.CategoryName
+                },
+                Supplier = p.Supplier == null ? null : new
+                {
+                    p.Supplier.SupplierID,
+                    p.Supplier.CompanyName
+                }
             })
             .ToListAsync();
-
         return Ok(products);
     }
 
     // GET: api/products/5
-    // 單個產品查詢仍返回完整的 Product 實體
     [HttpGet("{id}")]
     public async Task<ActionResult<Product>> GetProduct(int id)
     {
